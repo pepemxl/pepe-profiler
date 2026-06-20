@@ -27,6 +27,12 @@ pip install -e .          # instala el paquete y el comando `pepe-profiler`
 pip install -e '.[dev]'   # + pytest
 ```
 
+> Si tu pip es antiguo (build isolation con setuptools < 61) verás `Successfully
+> built UNKNOWN`. En ese caso instala sin aislamiento, usando el setuptools del
+> entorno: `pip install -e . --user --no-build-isolation`.
+>
+> En cualquier caso **no hace falta instalar** para usarlo: `python -m pepe_profiler …`.
+
 ## Uso rápido
 
 ```bash
