@@ -1,0 +1,46 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pepe-profiler-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpw}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-profiler}
+      MYSQL_USER: ${MYSQL_USER:-profiler}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-profiler}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  profiler:
+    build: .
+    image: pepe-profiler:latest
+    container_name: pepe-profiler
+    # Para profiling system-wide con perf hace falta más privilegio:
+    # pid: "host"
+    # privileged: true
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-profiler}
+      MYSQL_USER: ${MYSQL_USER:-profiler}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-profiler}
+    volumes:
+      - ./profiles:/app/profiles
+    # Por defecto solo muestra ayuda; lanza comandos con `docker compose run`:
+    #   docker compose run --rm profiler demo -d 5 --store -s api
+    #   docker compose run --rm profiler list -s api
+    #   docker compose run --rm profiler compare -s api --before ayer --after hoy -o /app/profiles/diff.html
+    command: ["--help"]
+
+volumes:
+  mysql-data:
