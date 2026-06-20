@@ -98,6 +98,24 @@ class CollapsedProfile:
         return root
 
 
+    # ---- Agregación por función -----------------------------------------
+    def function_totals(self) -> Tuple[Dict[str, int], Dict[str, int]]:
+        """Devuelve (self_samples, total_samples) por función.
+
+        - self_samples  (exclusivo): samples donde la función es la hoja del stack.
+        - total_samples (inclusivo): samples de stacks donde la función aparece,
+          contada una sola vez por stack (no infla con recursión).
+        """
+        self_s: Dict[str, int] = {}
+        total_s: Dict[str, int] = {}
+        for frames, samples in self.stacks.items():
+            leaf = frames[-1]
+            self_s[leaf] = self_s.get(leaf, 0) + samples
+            for fn in set(frames):
+                total_s[fn] = total_s.get(fn, 0) + samples
+        return self_s, total_s
+
+
 def _accumulate(node: dict) -> int:
     """Propaga los valores de hijos hacia el padre (un frame incluye a sus hijos)."""
     total = node["value"]
